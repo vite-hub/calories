@@ -61,7 +61,7 @@ export default defineAgent({
         delivery: "manual",
         fallbackStreamingPlaceholderText: null,
         lockScope: "channel",
-        // Message headers show this local time. Madrid and Stockholm share one clock.
+        // Message headers show local time in this IANA time zone. Set yours.
         timeZone: "Europe/Stockholm",
         triggerHistory: {
           maxAgeMs: 30 * 60 * 1_000,

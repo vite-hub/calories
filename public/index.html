@@ -34,10 +34,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calories, a ViteHub Agent template that logs meals from a photo</title>
 <meta name="description" content="An MIT template for a private Telegram bot that estimates calories and protein from a meal photo, voice note or text, and saves it to your own database. Built on ViteHub.">
-<link rel="canonical" href="https://calories.onmax.me/">
 <meta property="og:title" content="Calories, a ViteHub Agent template">
 <meta property="og:description" content="Send a meal photo, voice note or text to your own bot. It logs calories and protein. MIT, runs on any host.">
-<meta property="og:url" content="https://calories.onmax.me/">
 <meta name="theme-color" content="#2340D8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='13' fill='%230B1B6B'/%3E%3Ccircle cx='16' cy='15' r='13' fill='%23FBF6EC'/%3E%3Ccircle cx='16' cy='15' r='6' fill='%23FFC83D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -665,13 +663,13 @@ footer .caveat{margin-left:auto}
           <button type="button" aria-pressed="false" data-p="netlify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.49 19.04h-.23L5.13 17.9v-.23l1.73-1.71h1.2l.15.15v1.2L6.5 19.04ZM5.13 6.31V6.1l1.13-1.13h.23L8.2 6.68v1.2l-.15.15h-1.2L5.13 6.31Zm9.96 9.09h-1.65l-.14-.13v-3.83c0-.68-.27-1.2-1.1-1.23-.42 0-.9 0-1.43.02l-.07.08v4.96l-.14.14H8.9l-.13-.14V8.73l.13-.14h3.7a2.6 2.6 0 0 1 2.61 2.6v4.08l-.13.14Zm-8.37-2.44H.14L0 12.82v-1.64l.14-.14h6.58l.14.14v1.64l-.14.14Zm17.14 0h-6.58l-.14-.14v-1.64l.14-.14h6.58l.14.14v1.64l-.14.14ZM11.05 6.55V1.64l.14-.14h1.65l.14.14v4.9l-.14.14h-1.65l-.14-.13Zm0 15.81v-4.9l.14-.14h1.65l.14.13v4.91l-.14.14h-1.65l-.14-.14Z"/></svg>Netlify</button>
           <button type="button" aria-pressed="false" data-p="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z"/></svg>Node.js</button>
         </div>
-        <div class="cfg"><code>vitehub: { preset: <span class="s" id="pv">"cloudflare"</span> }</code></div>
+        <div class="cfg"><code>vitehub: { host: <span class="s" id="pv">"cloudflare"</span> }</code></div>
         <p class="where" id="where" aria-live="polite">Meals go to D1, photos to R2.</p>
       </div>
       <div class="clone">
-        <div class="cmd"><code id="clonecmd">git clone https://github.com/vite-hub/calories.git</code><button type="button" id="copy" aria-label="Copy the clone command">Copy</button></div>
+        <div class="cmd"><code id="clonecmd">npx giget@latest gh:vite-hub/calories my-calories</code><button type="button" id="copy" aria-label="Copy the setup command">Copy</button></div>
         <div class="go">
-          <a class="btn ink" href="https://github.com/vite-hub/calories">Clone the template</a>
+          <a class="btn ink" href="https://github.com/vite-hub/calories/generate">Use the template</a>
           <a class="guide" href="https://github.com/vite-hub/calories#start">Setup guide</a>
           <a class="guide" href="https://github.com/vite-hub/calories#deploy">Deploy guide</a>
         </div>

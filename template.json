@@ -1,0 +1,13 @@
+{
+  "title": "Calories",
+  "description": "Send a meal to a Telegram Agent as text, a photo, or a voice note. It estimates calories and protein, saves the meal, and updates a Nuxt meal journal.",
+  "primitives": [
+    "agent",
+    "channels",
+    "database",
+    "blob",
+    "source",
+    "env",
+    "console"
+  ]
+}
