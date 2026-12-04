@@ -1,7 +1,5 @@
 import { eq } from "drizzle-orm";
 import { defineHandler, getValidatedRouterParams, HTTPError } from "nitro/h3";
-import { blob } from "vite-hub/blob";
-import { useDatabase } from "vite-hub/database";
 import { z } from "zod";
 
 export default defineHandler(async (event) => {

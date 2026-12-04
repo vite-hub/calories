@@ -51,7 +51,7 @@ const days = computed(() => groupMealsByDay(meals.value, journalNow.value.getTim
 
         <nav
           v-if="days.length"
-          class="-mx-4 mt-6 flex gap-2.5 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+          class="-mx-4 mt-6 flex gap-2.5 overflow-x-auto px-4 pb-1.5 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0"
           aria-label="Jump to a day"
         >
           <UButton
@@ -101,7 +101,7 @@ const days = computed(() => groupMealsByDay(meals.value, journalNow.value.getTim
         </header>
 
         <UCard
-          class="sticker mt-4 rounded-[1.25rem] ring-0"
+          class="sticker mt-4 rounded-sticker ring-0"
           :ui="{ body: 'grid grid-cols-2 divide-x-2 divide-default p-0 sm:p-0' }"
         >
           <div v-for="metric in dayMetrics(day)" :key="metric.label" class="min-w-0 p-4 sm:p-5">

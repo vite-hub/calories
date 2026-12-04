@@ -21,7 +21,7 @@ watch(() => props.src, () => {
     v-if="failed"
     role="img"
     :aria-label="`Photo of ${title} is unavailable`"
-    class="flex aspect-[2/1] w-full items-center justify-center gap-2 rounded-xl bg-elevated text-xs text-muted sm:aspect-[3/1]"
+    class="flex aspect-2/1 w-full items-center justify-center gap-2 rounded-xl bg-elevated text-xs text-muted sm:aspect-3/1"
   >
     <UIcon name="i-lucide-image-off" class="size-4" />
     Photo unavailable
@@ -39,7 +39,7 @@ watch(() => props.src, () => {
         :alt="`Photo of ${title}`"
         loading="lazy"
         decoding="async"
-        class="aspect-[2/1] w-full bg-elevated object-cover sm:aspect-[3/1]"
+        class="aspect-2/1 w-full bg-elevated object-cover sm:aspect-3/1"
         @load="onLoad"
         @error="failed = true"
       >
@@ -52,7 +52,7 @@ watch(() => props.src, () => {
         :width="size?.width"
         :height="size?.height"
         decoding="async"
-        class="mx-auto max-h-[calc(100dvh-10rem)] w-auto rounded-md object-contain"
+        class="mx-auto max-h-photo w-auto rounded-md object-contain"
         @error="failed = true"
       >
     </template>

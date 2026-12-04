@@ -17,6 +17,12 @@
   --color-cobalt-800: #1630b0;
   --color-cobalt-900: #12258a;
   --color-cobalt-950: #0b1b6b;
+
+  --shadow-hard: 0 4px 0 var(--ink);
+  --shadow-hard-sm: 0 3px 0 var(--ink);
+  --shadow-hard-xs: 0 1px 0 var(--ink);
+  --leading-display: 0.95;
+  --radius-sticker: 1.25rem;
 }
 
 :root {
@@ -72,6 +78,14 @@
 /* Pair with ring-0 and a rounded class: the outline and drop are box shadows. */
 @utility sticker {
   @apply shadow-[0_0_0_2px_var(--line),0_6px_0_2px_var(--drop)];
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
+@utility max-h-photo {
+  max-height: calc(100dvh - 10rem);
 }
 
 @media (prefers-reduced-motion: no-preference) {
