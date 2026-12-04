@@ -19,7 +19,7 @@ watchPostEffect(() => {
 <template>
   <UCard
     as="article"
-    class="sticker scroll-mt-24 rounded-[1.25rem] ring-0"
+    class="sticker scroll-mt-24 rounded-sticker ring-0"
     :class="{ 'outline-4 outline-offset-4 outline-primary': selected }"
     :aria-current="selected ? 'true' : undefined"
     :ui="{ header: 'px-4 py-3 sm:px-5', body: 'px-4 py-1 sm:px-5 sm:py-1', footer: 'px-4 py-2.5 sm:px-5' }"

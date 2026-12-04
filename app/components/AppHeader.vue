@@ -12,10 +12,10 @@ function save(value: DailyGoals) {
 </script>
 
 <template>
-  <header class="sticky top-0 z-10 h-(--ui-header-height) bg-(--cobalt) text-(--paper) shadow-[0_4px_0_var(--ink)]">
+  <header class="sticky top-0 z-10 h-(--ui-header-height) bg-(--cobalt) text-(--paper) shadow-hard">
     <div class="mx-auto flex h-full max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
-      <NuxtLink to="/" class="flex min-w-0 items-center gap-2.5 rounded-md font-display text-xl leading-[.95] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--yolk) sm:text-2xl sm:whitespace-nowrap">
-        <span class="size-4 shrink-0 rounded-full bg-(--yolk) shadow-[0_3px_0_var(--ink)]" aria-hidden="true" />
+      <NuxtLink to="/" class="flex min-w-0 items-center gap-2.5 rounded-md font-display text-xl leading-display focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--yolk) sm:text-2xl sm:whitespace-nowrap">
+        <span class="size-4 shrink-0 rounded-full bg-(--yolk) shadow-hard-sm" aria-hidden="true" />
         ViteHub Calories
       </NuxtLink>
 
@@ -27,7 +27,7 @@ function save(value: DailyGoals) {
             icon="i-lucide-target"
             size="sm"
             variant="solid"
-            class="rounded-lg bg-(--paper) font-semibold text-(--ink) tabular-nums shadow-[0_3px_0_var(--ink)] hover:bg-white active:translate-y-0.5 active:shadow-[0_1px_0_var(--ink)]"
+            class="rounded-lg bg-(--paper) font-semibold text-(--ink) tabular-nums shadow-hard-sm hover:bg-white active:translate-y-0.5 active:shadow-hard-xs"
           >
             <span class="sr-only">Daily goals:</span>
             {{ goals.calories.toLocaleString() }} kcal

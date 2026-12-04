@@ -20,7 +20,7 @@
     "telegram:webhook:apply": "node --env-file=.env node_modules/vite-hub/dist/bin.js channels sync --agent calories --channel telegram --stage production --apply",
     "test": "vitest run",
     "typecheck": "node --env-file-if-exists=.env node_modules/nuxt/bin/nuxt.mjs prepare --envName development && vue-tsc --build --noEmit",
-    "doctor": "vite-doctor . --max-warnings 0"
+    "check:doctor": "vite-doctor . --strict --host-extensions --max-warnings 0"
   },
   "dependencies": {
     "@cf-wasm/photon": "0.4.0",
@@ -53,7 +53,7 @@
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vite": "8.3.3",
-    "vite-doctor": "https://pkg.pr.new/onmax/vite-doctor/vite-doctor@3189acdd03ad09466b7efa4d1b813f580f9c6cdb",
+    "vite-doctor": "0.3.3",
     "vitest": "4.1.12",
     "vue-tsc": "3.3.12",
     "wrangler": "4.148.0"
