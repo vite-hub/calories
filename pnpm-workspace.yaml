@@ -1,3 +1,13 @@
 overrides:
   # Nuxt and UI components must share one Vue rendering instance.
   vue: 3.5.45
+
+# The app works without these build scripts, so pnpm skips them without a warning.
+allowBuilds:
+  '@parcel/watcher': false
+  cpu-features: false
+  esbuild: false
+  msgpackr-extract: false
+  ssh2: false
+  vue-demi: false
+  workerd: false
