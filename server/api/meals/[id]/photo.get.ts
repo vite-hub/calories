@@ -19,8 +19,11 @@ export default defineHandler(async (event) => {
 
   // A resized upright JPEG without the camera metadata. The original stays private.
   return blob.serve(event.req, meal.photoPath, {
-    // `private` keeps the photo of a deleted or replaced meal out of shared caches.
-    cacheControl: current ? "private, max-age=31536000, immutable" : "public, max-age=300, must-revalidate",
+    // Only the visitor's browser keeps the photo. After a day it checks for a file replaced under the same version,
+    // showing its copy meanwhile. After a week it stops using that copy, so a deleted photo does not stay around.
+    cacheControl: current
+      ? "private, max-age=86400, stale-while-revalidate=518400"
+      : "public, max-age=300, must-revalidate",
     variant: { width: 768, height: 768, fit: "inside", format: "jpeg", quality: 80 },
   });
 });

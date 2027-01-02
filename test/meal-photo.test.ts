@@ -29,7 +29,7 @@ const { meals } = await import("../server/collections/meals.ts");
 const app = new H3().get("/api/meals/:id/photo", handler);
 
 const shortCache = "public, max-age=300, must-revalidate";
-const longCache = "private, max-age=31536000, immutable";
+const longCache = "private, max-age=86400, stale-while-revalidate=518400";
 
 async function listedUrl() {
   const url = (await meals.page({ query: {} })).items[0]?.photoUrl;
