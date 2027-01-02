@@ -2,12 +2,20 @@
 const props = defineProps<{ src: string; title: string }>();
 
 const failed = ref(false);
+// Mounted only while a photo is open: one dialog per photo is most of the page's components.
+const dialogMounted = ref(false);
+const trigger = useTemplateRef("trigger");
 const size = ref<{ height: number; width: number }>();
 
 function onLoad(event: Event) {
   const image = event.currentTarget;
   if (!(image instanceof HTMLImageElement)) return;
   size.value = { height: image.naturalHeight, width: image.naturalWidth };
+}
+
+function onClosed() {
+  dialogMounted.value = false;
+  trigger.value?.$el.focus();
 }
 
 watch(() => props.src, () => {
@@ -27,12 +35,15 @@ watch(() => props.src, () => {
     Photo unavailable
   </div>
 
-  <UModal v-else :title :ui="{ content: 'sm:max-w-3xl', body: 'p-2 sm:p-3' }">
+  <div v-else>
     <UButton
+      ref="trigger"
       color="neutral"
       variant="ghost"
       class="block w-full overflow-hidden rounded-xl p-0"
+      aria-haspopup="dialog"
       :aria-label="`Open photo of ${title}`"
+      @click="dialogMounted = true"
     >
       <img
         :src
@@ -45,16 +56,18 @@ watch(() => props.src, () => {
       >
     </UButton>
 
-    <template #body>
-      <img
-        :src
-        :alt="`Photo of ${title}`"
-        :width="size?.width"
-        :height="size?.height"
-        decoding="async"
-        class="mx-auto max-h-[calc(100dvh-10rem)] w-auto rounded-md object-contain"
-        @error="failed = true"
-      >
-    </template>
-  </UModal>
+    <UModal v-if="dialogMounted" default-open :title :ui="{ content: 'sm:max-w-3xl', body: 'p-2 sm:p-3' }" @after:leave="onClosed">
+      <template #body>
+        <img
+          :src
+          :alt="`Photo of ${title}`"
+          :width="size?.width"
+          :height="size?.height"
+          decoding="async"
+          class="mx-auto max-h-[calc(100dvh-10rem)] w-auto rounded-md object-contain"
+          @error="failed = true"
+        >
+      </template>
+    </UModal>
+  </div>
 </template>

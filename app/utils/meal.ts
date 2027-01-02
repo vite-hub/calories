@@ -18,19 +18,14 @@ function dayKey(value: string): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
+/** Empty for older days: the dashboard formats those dates itself. */
 function dayLabel(value: string, now: number): string {
-  const date = new Date(value);
   const today = new Date(now);
   const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
   if (dayKey(value) === dayKey(today.toISOString())) return "Today";
   if (dayKey(value) === dayKey(yesterday.toISOString())) return "Yesterday";
-  return new Intl.DateTimeFormat(undefined, {
-    day: "numeric",
-    month: "long",
-    weekday: "long",
-    year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",
-  }).format(date);
+  return "";
 }
 
 export function groupMealsByDay(meals: readonly Meal[], now: number) {
