@@ -52,6 +52,8 @@ export default defineNuxtConfig({
     clientBundle: {
       scan: true,
     },
+    // CSS mode adds a stylesheet when an icon first shows, which restyles the whole page.
+    mode: "svg",
     provider: "none",
   },
   vite: {
