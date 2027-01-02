@@ -3,6 +3,7 @@ import { defineHandler, getValidatedRouterParams, HTTPError } from "nitro/h3";
 import { blob } from "vite-hub/blob";
 import { useDatabase } from "vite-hub/database";
 import { z } from "zod";
+import { photoPreview } from "../../../utils/photo-preview.ts";
 
 export default defineHandler(async (event) => {
   const { id } = await getValidatedRouterParams(event, z.object({
@@ -15,6 +16,6 @@ export default defineHandler(async (event) => {
   // A resized upright JPEG without the camera metadata. The original stays private.
   return blob.serve(event.req, meal.photoPath, {
     cacheControl: "public, max-age=300, must-revalidate",
-    variant: { width: 768, height: 768, fit: "inside", format: "jpeg", quality: 80 },
+    variant: photoPreview,
   });
 });

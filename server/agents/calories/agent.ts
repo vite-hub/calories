@@ -10,6 +10,8 @@ import {
 } from "vite-hub/agent/capabilities";
 import { telegram } from "vite-hub/agent/channels";
 import { useServerEnv } from "vite-hub/env";
+import { z } from "zod";
+import { preparePhotoPreviews } from "../../utils/photo-preview.ts";
 
 // Models sometimes copy the message headers and reply lines they receive.
 function withoutMessageMetadata(text: string) {
@@ -22,6 +24,8 @@ function withoutMessageMetadata(text: string) {
 function dashboardUrl() {
   return new URL("/dashboard", useServerEnv().app.url).href;
 }
+
+const photoSave = z.object({ operation: z.literal("put"), pathname: z.string() });
 
 export default defineAgent({
   // Run history for the Console and CLI. A failed history write does not stop a meal.
@@ -91,6 +95,10 @@ export default defineAgent({
       ].join("\n"));
     },
     "agent:finish"(event) {
+      void preparePhotoPreviews(event.toolResults.flatMap(({ toolName, input }) => {
+        const save = photoSave.safeParse(input);
+        return toolName === "blob_edit" && save.success ? [save.data.pathname] : [];
+      }));
       const cost = event.invocation.usage?.cost?.display ?? "Cost unavailable";
       return event.reply([
         withoutMessageMetadata(event.text ?? "") || "No reply was returned. Check the dashboard for the result.",

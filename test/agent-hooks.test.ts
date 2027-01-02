@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
-import { afterAll, beforeAll, test } from "vitest";
+import { afterAll, beforeAll, test, vi } from "vitest";
 
 import agent from "../server/agents/calories/agent.ts";
+import { photoPreview } from "../server/utils/photo-preview.ts";
+
+const { serve, waitUntil } = vi.hoisted(() => ({ serve: vi.fn(), waitUntil: vi.fn() }));
+vi.mock("cloudflare:workers", () => ({ waitUntil }));
+vi.mock("vite-hub/blob", () => ({ blob: { serve } }));
 
 const finish = agent.hooks["agent:finish"];
 const fixtureEnv = {
@@ -59,6 +64,34 @@ test("the finish hook removes message headers and reply lines the model copied",
 test("an empty model reply does not claim that a meal was saved", async () => {
   assert.equal(await replyFor({ text: " " }),
     "No reply was returned. Check the dashboard for the result.\n\nDashboard: https://calories.example/dashboard\n\nCost unavailable");
+});
+
+test("the finish hook prepares the saved photos in the background, one at a time", async () => {
+  vi.spyOn(console, "error").mockImplementationOnce(() => {});
+  const started: string[] = [];
+  const pending: PromiseWithResolvers<Response>[] = [];
+  serve.mockImplementation((_request: Request, path: string, options: { variant: unknown }) => {
+    assert.equal(options.variant, photoPreview);
+    started.push(path);
+    pending.push(Promise.withResolvers<Response>());
+    return pending.at(-1)!.promise;
+  });
+  const reply = await replyFor({
+    toolResults: [
+      { toolName: "blob_edit", input: { operation: "put", pathname: "meals/one/original" } },
+      { toolName: "blob_edit", input: { operation: "delete", pathname: "meals/old/original" } },
+      { toolName: "db_exec", input: { statement: "INSERT INTO meals" } },
+      { toolName: "blob_edit", input: { operation: "put", pathname: "meals/two/original" } },
+    ],
+  });
+
+  assert.match(String(reply), /^Meal recorded\./);
+  assert.deepEqual(started, ["meals/one/original"]);
+  pending[0]!.reject(new Error("not an image"));
+  await vi.waitFor(() => assert.deepEqual(started, ["meals/one/original", "meals/two/original"]));
+  pending[1]!.resolve(new Response());
+  await vi.waitFor(() => assert.equal(waitUntil.mock.calls.length, 1));
+  await waitUntil.mock.calls[0]![0];
 });
 
 test("the error hook explains possible persistence and provides a diagnostic reference", async () => {
