@@ -37,16 +37,16 @@ export default defineNuxtConfig({
     },
   },
   css: ["~/assets/main.css"],
-  routeRules: {
-    // Put the new version in the file name when a font changes.
-    "/fonts/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
-  },
   ui: {
     colorMode: true,
     fonts: false,
   },
   // Calendar days use the visitor's local timezone.
   ssr: false,
+  routeRules: {
+    // Put the new version in the file name when a font changes.
+    "/fonts/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
+  },
   icon: {
     clientBundle: {
       scan: true,
