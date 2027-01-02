@@ -106,6 +106,13 @@ h1 span{display:block;white-space:nowrap}
 .plate-wrap{--S:min(calc(100svh - 150px), max(calc(100vw - 720px), 46vw), 800px);display:flex;flex-direction:column;align-items:center;min-width:0}
 .plate-stage{position:relative;width:var(--S);height:var(--S);touch-action:pan-y;cursor:crosshair}
 .plate-stage .scene{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+/* The lens is drawn once, in plate units; draw() only moves its layers, so no frame repaints the art. */
+.lens{position:absolute;inset:30%;opacity:0}
+.lens svg{position:absolute;left:50%;top:50%;width:calc(var(--S)*.4);height:calc(var(--S)*.4);translate:-50% -50%}
+/* The whole plate at 1.12x: 2 x .4 x 1.12. */
+.lens #heatmag{width:calc(var(--S)*.896);height:calc(var(--S)*.896)}
+.glass{position:absolute;border-radius:50%;overflow:hidden;background:var(--ink)}
+.lens,#heatmag,#scanlines{will-change:transform}
 .overlay{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .overlay svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .leader{stroke:var(--paper);stroke-width:2;fill:none}
@@ -580,27 +587,26 @@ footer .caveat{margin-left:auto}
       <div class="plate-stage" id="pstage" role="img" aria-label="Lunch plate with a salmon fillet, white rice and broccoli. A thermal lens shows calorie density and reads each item: salmon 120 g, 250 kcal, 24.5 g protein; rice 150 g, 195 kcal, 4.1 g; broccoli 80 g, 28 kcal, 1.9 g.">
         <svg class="scene" viewBox="-1.25 -1.25 2.5 2.5" aria-hidden="true">
           <defs>
-            <clipPath id="lensclip"><circle id="lensc" r="0"/></clipPath>
             <clipPath id="wakeclip"><rect id="waker" x="-1.6" y="-1.6" width="3.2" height="0"/></clipPath>
-            <pattern id="scanlines" width="1" height=".028" patternUnits="userSpaceOnUse"><rect width="1" height=".009" fill="#FBF6EC" opacity=".1"/></pattern>
+            <pattern id="scanpat" width="1" height=".028" patternUnits="userSpaceOnUse"><rect width="1" height=".009" fill="#FBF6EC" opacity=".1"/></pattern>
           </defs>
           <use href="#mealart"/>
           <g id="wake" clip-path="url(#wakeclip)" opacity="0"><use href="#heat"/></g>
           <g id="beam" opacity="0"><rect x="-1.2" y="-.045" width="2.4" height=".09" fill="#FBF6EC" opacity=".22" filter="url(#heatglow)"/><rect x="-1.2" y="-.007" width="2.4" height=".014" rx=".007" fill="#FBF6EC"/></g>
-          <g id="lens" opacity="0">
-            <circle id="lensshadow" r="0" fill="#000B3D"/>
-            <circle id="lensbezel" r="0" fill="none" stroke="#0B1B6B"/>
-            <g clip-path="url(#lensclip)">
-              <rect x="-2" y="-2" width="4" height="4" fill="#0B1B6B"/>
-              <g id="heatmag"><use href="#heat"/></g>
-              <rect x="-2" y="-2" width="4" height="4" fill="url(#scanlines)"/>
-            </g>
-            <circle id="lensring" r="0" fill="none" stroke="#FBF6EC" stroke-width=".012"/>
-            <circle id="lensticks" r="0" fill="none" stroke="#FBF6EC" stroke-width=".026" opacity=".75"/>
-            <circle id="lensedge" r="0" fill="none" stroke="#FBF6EC" stroke-width=".01"/>
-            <path id="lenscross" d="" fill="none" stroke="#FBF6EC" stroke-width=".009" stroke-linecap="round"/>
-          </g>
         </svg>
+        <div class="lens" id="lens" aria-hidden="true">
+          <svg viewBox="-.5 -.5 1 1"><circle id="lensshadow" cy=".03" fill="#000B3D"/><circle id="lensbezel" fill="none" stroke="#0B1B6B" stroke-width=".07"/></svg>
+          <div class="glass" id="glass">
+            <svg id="heatmag" viewBox="-1 -1 2 2"><use href="#heat"/></svg>
+            <svg id="scanlines" viewBox="-.5 -.5 1 1"><rect x="-.5" y="-.5" width="1" height="1" fill="url(#scanpat)"/></svg>
+          </div>
+          <svg viewBox="-.5 -.5 1 1" fill="none" stroke="#FBF6EC">
+            <circle id="lensring" stroke-width=".012"/>
+            <circle id="lensticks" stroke-width=".026" opacity=".75"/>
+            <circle id="lensedge" stroke-width=".01"/>
+            <path d="M-.065 0H-.022M.022 0H.065M0 -.065V-.022M0 .022V.065" stroke-width=".009" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div class="overlay" id="overlay">
           <svg aria-hidden="true"><line class="leader" id="leader" x1="0" y1="0" x2="0" y2="0" opacity="0"/><g id="ret" opacity="0"></g></svg>
           <div class="ptag" data-item="salmon">Salmon 250 kcal</div>
@@ -838,7 +844,7 @@ footer .caveat{margin-left:auto}
   }
 
   const el = (id) => document.getElementById(id);
-  const lensG = el("lens"), lensC = el("lensc"), lensShadow = el("lensshadow"), lensRing = el("lensring"), lensTicks = el("lensticks"), lensCross = el("lenscross"), lensBezel = el("lensbezel"), lensEdge = el("lensedge");
+  const lensG = el("lens"), glass = el("glass"), lensShadow = el("lensshadow"), lensRing = el("lensring"), lensTicks = el("lensticks"), lensBezel = el("lensbezel"), lensEdge = el("lensedge");
   const heatMag = el("heatmag"), scanlines = el("scanlines"), wake = el("wake"), waker = el("waker"), beam = el("beam");
 
   function resize() {
@@ -846,6 +852,12 @@ footer .caveat{margin-left:auto}
     const prevS = S;
     S = b.width; R = S * PLATE; mobile = innerWidth <= 1000;
     if (prevS > 0 && prevS !== S) { const k = S / prevS; lens.x *= k; lens.y *= k; lens.tx *= k; lens.ty *= k; }
+    // An even bezel band around the glass, ticks centered in it, a cream outer edge and a hard drop shadow.
+    const r = lensR() / R, rt = r + 0.035, ro = r + 0.07, tick = (2 * Math.PI * rt) / 72;
+    glass.style.inset = `${50 - r * 100}%`;
+    lensRing.setAttribute("r", r); lensTicks.setAttribute("r", rt); lensBezel.setAttribute("r", rt);
+    lensEdge.setAttribute("r", ro); lensShadow.setAttribute("r", ro + 0.005);
+    lensTicks.setAttribute("stroke-dasharray", `${tick * 0.16} ${tick * 0.84}`);
     placeTags();
     if (current) setItem(current, true);
     kick();
@@ -853,34 +865,30 @@ footer .caveat{margin-left:auto}
 
   let scan = { on: 0, y: 1.2, wake: 0 }, scanDone = false, wakeT = 0;
   const n4 = (v) => v.toFixed(4);
-  function draw(t) {
+  function drawScan() {
     // load scan, in plate units with y pointing down
     const sy = -scan.y;
     beam.setAttribute("opacity", scan.on.toFixed(3));
     beam.setAttribute("transform", `translate(0 ${n4(sy)})`);
     wake.setAttribute("opacity", scan.wake.toFixed(3));
     waker.setAttribute("height", n4(Math.max(0, sy + 1.6)));
+  }
+  function draw(t) {
     // lens: the thermal twin, magnified, clipped to a circle
-    lensG.setAttribute("opacity", lens.on.toFixed(3));
+    lensG.style.opacity = lens.on.toFixed(3);
     if (lens.on < 0.002) return;
-    // An even bezel band around the glass, ticks centered in it, a cream outer edge and a hard drop shadow.
-    const cx = (lens.x - S / 2) / R, cy = (lens.y - S / 2) / R, r = lensR() / R, band = 0.07, rt = r + band / 2, ro = r + band;
-    for (const c of [lensC, lensRing, lensTicks, lensBezel, lensEdge]) { c.setAttribute("cx", n4(cx)); c.setAttribute("cy", n4(cy)); }
-    lensC.setAttribute("r", n4(r)); lensRing.setAttribute("r", n4(r)); lensTicks.setAttribute("r", n4(rt));
-    lensBezel.setAttribute("r", n4(rt)); lensBezel.setAttribute("stroke-width", n4(band)); lensEdge.setAttribute("r", n4(ro));
-    const tick = (2 * Math.PI * rt) / 72;
-    lensTicks.setAttribute("stroke-dasharray", `${n4(tick * 0.16)} ${n4(tick * 0.84)}`);
-    lensShadow.setAttribute("cx", n4(cx)); lensShadow.setAttribute("cy", n4(cy + 0.03)); lensShadow.setAttribute("r", n4(ro + 0.005));
-    heatMag.setAttribute("transform", `translate(${n4(cx)} ${n4(cy)}) scale(1.12) translate(${n4(-cx)} ${n4(-cy)})`);
-    const a = 0.022, b = 0.065;
-    lensCross.setAttribute("d", `M${n4(cx - b)} ${n4(cy)}H${n4(cx - a)}M${n4(cx + a)} ${n4(cy)}H${n4(cx + b)}M${n4(cx)} ${n4(cy - b)}V${n4(cy - a)}M${n4(cx)} ${n4(cy + a)}V${n4(cy + b)}`);
-    if (!reduce) scanlines.setAttribute("patternTransform", `translate(0 ${n4(((t / 1000) * 0.02) % 0.028)})`);
+    const x = lens.x - S / 2, y = lens.y - S / 2;
+    lensG.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+    heatMag.style.transform = `translate(${(-1.12 * x).toFixed(2)}px, ${(-1.12 * y).toFixed(2)}px)`;
+    const drift = reduce ? 0 : (t / 1000) * 0.02 * R;
+    scanlines.style.transform = `translateY(${((drift - y) % (0.028 * R)).toFixed(2)}px)`;
   }
 
   let running = false, visible = true, t0 = 0;
   function kick() { if (!running && visible) { running = true; requestAnimationFrame(frame); } }
   function frame(t) {
     if (!visible) { running = false; return; }
+    const scanning = !scanDone || scan.wake > 0;
     if (!scanDone) {
       const k = (t - t0 - 500) / 2600;
       if (k < 0) scan.on = 0;
@@ -895,6 +903,7 @@ footer .caveat{margin-left:auto}
       }
     }
     if (scanDone && scan.wake > 0) scan.wake = Math.max(0, 1 - (t - wakeT) / 1400);
+    if (scanning) drawScan();
     if (interactive) {
       const idle = t - lastInput > (coarse ? 3500 : 5000);
       if (idle && !reduce) { const [ax, ay] = autoPath(t); lens.tx = ax; lens.ty = ay; }
