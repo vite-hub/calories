@@ -2,13 +2,14 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
 import { defineAgent } from "vite-hub/agent";
 import {
+  access,
   audioBytes,
   blob,
   db as databaseCapability,
   transcribe,
   usage,
 } from "vite-hub/agent/capabilities";
-import { telegram } from "vite-hub/agent/channels";
+import { telegram } from "vite-hub/channels/adapters";
 import { useServerEnv } from "vite-hub/env";
 
 // Models sometimes copy the message headers and reply lines they receive.
@@ -28,6 +29,12 @@ export default defineAgent({
   // The D1 primary is in another region, so one store write can take longer than the 1 s default.
   invocations: { store: "database", storeTimeoutMs: 10_000 },
   capabilities: [
+    // Write Capabilities act with the owner's authority, so the Channel refuses everyone this rule does not admit.
+    access({
+      chat: {
+        resolve: ({ invoker }) => invoker?.id === `telegram:${useServerEnv().telegram.allowedUserId}`,
+      },
+    }),
     blob({ mode: "write" }),
     databaseCapability({ mode: "write" }),
     transcribe({
