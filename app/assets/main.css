@@ -1,6 +1,19 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+@font-face {
+  font-family: "Bagel Fat One";
+  font-display: swap;
+  src: url("/fonts/bagel-fat-one-v2-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Figtree";
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("/fonts/figtree-v9-latin.woff2") format("woff2");
+}
+
 /* The landing page palette and type: cobalt, ink, paper, Bagel Fat One and Figtree. */
 @theme static {
   --font-sans: "Figtree", "Segoe UI", ui-sans-serif, system-ui, sans-serif;

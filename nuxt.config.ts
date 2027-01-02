@@ -10,11 +10,6 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: "en" },
       meta: [{ name: "color-scheme", content: "light dark" }],
-      link: [
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
-        { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700&display=swap" },
-      ],
       title: "Calories",
     },
   },
@@ -42,6 +37,10 @@ export default defineNuxtConfig({
     },
   },
   css: ["~/assets/main.css"],
+  routeRules: {
+    // Put the new version in the file name when a font changes.
+    "/fonts/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
+  },
   ui: {
     colorMode: true,
     fonts: false,
