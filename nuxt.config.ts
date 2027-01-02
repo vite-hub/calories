@@ -48,6 +48,10 @@ export default defineNuxtConfig({
   },
   // Calendar days use the visitor's local timezone.
   ssr: false,
+  // Cloudflare serves the dashboard shell as a static file, without starting the Worker.
+  routeRules: {
+    "/dashboard": { prerender: true },
+  },
   icon: {
     clientBundle: {
       scan: true,
@@ -71,6 +75,8 @@ export default defineNuxtConfig({
   },
   devtools: { enabled: false },
   nitro: {
+    // dashboard.html, not dashboard/index.html, which Cloudflare redirects to /dashboard/.
+    prerender: { autoSubfolderIndex: false },
     cloudflare: {
       wrangler: {
         observability: { enabled: true },
