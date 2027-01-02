@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { defaultDocument } from "@vueuse/core";
+
 definePageMeta({
   scrollToTop: (to) => !to.query.meal,
 });
@@ -7,19 +9,30 @@ const route = useRoute();
 const selectedMealId = computed(() => Array.isArray(route.query.meal)
   ? route.query.meal[0]
   : route.query.meal ?? undefined);
-const {
-  error: loadError,
-  items: meals,
-  pending: loading,
-  refresh,
-} = useCollection("meals", {
-  all: true,
-  limit: 50,
-});
-const { goals, saveGoals } = useDailyGoals();
 const journalNow = useNow({ scheduler: callback => useIntervalFn(callback, 60_000) });
+const {
+  canLoadMore,
+  days,
+  error: loadError,
+  hasMore,
+  loading,
+  loadMore,
+  recentDays,
+  retry,
+  searching,
+} = useMealJournal(selectedMealId, journalNow);
+const { goals, saveGoals } = useDailyGoals();
 
-function goalDelta(value: number, goal: number, unit: string): string {
+// About two phone screens before the end, so older meals usually arrive before the reader does.
+useInfiniteScroll(defaultDocument, async () => {
+  await loadMore();
+}, {
+  canLoadMore: () => canLoadMore.value,
+  distance: 2_000,
+});
+
+function goalDelta(value: number | undefined, goal: number, unit: string): string {
+  if (value === undefined) return "Partly loaded";
   const difference = goal - value;
   return difference >= 0
     ? `${difference.toLocaleString()} ${unit} left`
@@ -30,14 +43,13 @@ function isRelativeDay(label: string): boolean {
   return label === "Today" || label === "Yesterday";
 }
 
-function dayMetrics(day: { calories: number; protein: number }) {
+// A partial day has no totals to show yet.
+function dayMetrics(day: { calories: number; partial: boolean; protein: number }) {
   return [
-    { color: "primary", dot: "bg-primary", goal: goals.value.calories, label: "Calories", unit: "kcal", value: day.calories },
-    { color: "secondary", dot: "bg-secondary", goal: goals.value.protein, label: "Protein", unit: "g", value: day.protein },
+    { color: "primary", dot: "bg-primary", goal: goals.value.calories, label: "Calories", unit: "kcal", value: day.partial ? undefined : day.calories },
+    { color: "secondary", dot: "bg-secondary", goal: goals.value.protein, label: "Protein", unit: "g", value: day.partial ? undefined : day.protein },
   ] as const;
 }
-
-const days = computed(() => groupMealsByDay(meals.value, journalNow.value.getTime()));
 </script>
 
 <template>
@@ -55,7 +67,7 @@ const days = computed(() => groupMealsByDay(meals.value, journalNow.value.getTim
           aria-label="Jump to a day"
         >
           <UButton
-            v-for="day in days.slice(0, 7)"
+            v-for="day in recentDays"
             :key="day.key"
             class="shrink-0 rounded-lg font-semibold ring-2 ring-(--line) aria-[current=location]:bg-primary aria-[current=location]:text-inverted aria-[current=location]:ring-primary"
             color="neutral"
@@ -70,17 +82,6 @@ const days = computed(() => groupMealsByDay(meals.value, journalNow.value.getTim
           </UButton>
         </nav>
       </div>
-
-      <UAlert
-        v-if="loadError && !loading"
-        class="mb-6"
-        color="error"
-        icon="i-lucide-circle-alert"
-        title="Meals could not be loaded"
-        description="The journal could not reach the server. Check the connection, then try again."
-        variant="subtle"
-        :actions="[{ label: 'Try again', color: 'error', variant: 'outline', onClick: () => refresh() }]"
-      />
 
       <section
         v-for="day in days"
@@ -97,7 +98,7 @@ const days = computed(() => groupMealsByDay(meals.value, journalNow.value.getTim
             </template>
             <NuxtTime v-else :datetime="day.date" day="numeric" month="long" weekday="long" :year="day.year" />
           </h2>
-          <p class="text-sm font-medium text-muted tabular-nums">{{ day.meals.length }} {{ day.meals.length === 1 ? "meal" : "meals" }}</p>
+          <p class="text-sm font-medium text-muted tabular-nums">{{ day.meals.length }} {{ day.meals.length === 1 ? "meal" : "meals" }}{{ day.partial ? " loaded" : "" }}</p>
         </header>
 
         <UCard
@@ -110,21 +111,21 @@ const days = computed(() => groupMealsByDay(meals.value, journalNow.value.getTim
               {{ metric.label }}
             </p>
             <p class="mt-1.5 tabular-nums">
-              <span class="font-display text-3xl text-highlighted">{{ metric.value.toLocaleString() }}</span>
+              <span class="font-display text-3xl text-highlighted">{{ metric.value?.toLocaleString() ?? "–" }}</span>
               <span class="ms-1.5 text-sm text-muted">of {{ metric.goal.toLocaleString() }} {{ metric.unit }}</span>
             </p>
             <!-- The text around the bar states the same values for assistive technology. -->
             <UProgress
               aria-hidden="true"
               class="mt-3"
-              :color="metric.value > metric.goal ? 'warning' : metric.color"
+              :color="(metric.value ?? 0) > metric.goal ? 'warning' : metric.color"
               :max="metric.goal"
-              :model-value="Math.min(metric.value, metric.goal)"
+              :model-value="Math.min(metric.value ?? 0, metric.goal)"
               size="md"
             />
             <p
               class="mt-2 text-sm tabular-nums"
-              :class="metric.value > metric.goal ? 'font-medium text-highlighted' : 'text-muted'"
+              :class="(metric.value ?? 0) > metric.goal ? 'font-medium text-highlighted' : 'text-muted'"
             >
               {{ goalDelta(metric.value, metric.goal, metric.unit) }}
             </p>
@@ -142,16 +143,29 @@ const days = computed(() => groupMealsByDay(meals.value, journalNow.value.getTim
         </div>
       </section>
 
-      <div v-if="loading && !meals.length" role="status" class="grid gap-3 border-t border-default py-6">
+      <div v-if="searching || (loading && !days.length)" role="status" class="grid gap-3 border-t border-default py-6">
         <span class="sr-only">Loading meals</span>
         <USkeleton class="h-5 w-48 motion-reduce:animate-none" />
         <USkeleton class="h-32 w-full rounded-lg motion-reduce:animate-none" />
         <USkeleton class="h-28 w-full rounded-lg motion-reduce:animate-none" />
       </div>
-      <p v-else-if="loading" role="status" class="py-6 text-center text-xs text-muted">Loading more meals…</p>
-
+      <UAlert
+        v-else-if="loadError"
+        role="alert"
+        class="sticky bottom-4 z-10 bg-default"
+        color="error"
+        icon="i-lucide-circle-alert"
+        :title="days.length ? 'Older meals could not be loaded' : 'Meals could not be loaded'"
+        description="The journal could not reach the server. Check the connection, then try again."
+        variant="outline"
+        :actions="[{ label: 'Try again', color: 'error', variant: 'outline', onClick: () => retry() }]"
+      />
+      <div v-else-if="hasMore" class="flex justify-center py-6">
+        <UButton color="neutral" variant="ghost" @click="loadMore()">{{ loading ? "Loading older meals…" : "Load older meals" }}</UButton>
+      </div>
+      <p v-else-if="days.length" class="border-t-2 border-default py-6 text-center text-sm text-muted">This is the start of your journal.</p>
       <UEmpty
-        v-if="!loading && !loadError && !meals.length"
+        v-else
         icon="i-lucide-utensils"
         title="No meals yet"
         description="Send a meal as text, a photo, or a voice note to your private chat. It appears here after it is saved."
