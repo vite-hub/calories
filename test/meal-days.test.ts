@@ -32,11 +32,13 @@ test("daily totals use persisted meal totals", () => {
       usageCost: "Cost unavailable",
     }),
     meal("dinner", "2026-10-06T19:00:00Z", { totalCalories: 700, totalProtein: 50 }),
+    meal("older", "2026-10-04T19:00:00Z", { totalCalories: 500, totalProtein: 30 }),
   ], now);
 
   assert.deepEqual(days.map(({ label, calories, protein }) => ({ label, calories, protein })), [
     { label: "Today", calories: 900, protein: 60 },
     { label: "Yesterday", calories: 700, protein: 50 },
+    { label: "", calories: 500, protein: 30 },
   ]);
 });
 
