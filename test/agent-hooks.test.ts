@@ -72,3 +72,14 @@ test("the error hook explains possible persistence and provides a diagnostic ref
   assert.match(output, /Dashboard: https:\/\/calories.example\/dashboard/);
   assert.match(output, /Reference: test-trace/);
 });
+
+test("only the configured Telegram user may start the Agent", async () => {
+  // ViteHub refuses every author of an Agent with write Capabilities that has no access({ chat }).
+  const metadata = agent.capabilities.find(capability => capability.id === "access")?.metadata as unknown as {
+    access: { chat: { resolve: (context: { invoker?: { id: string } }) => unknown } };
+  };
+  const { resolve } = metadata.access.chat;
+  assert.equal(await resolve({ invoker: { id: "telegram:42" } }), true);
+  for (const invoker of [{ id: "telegram:43" }, { id: "slack:42" }, undefined])
+    assert.equal(await resolve({ invoker }), false);
+});

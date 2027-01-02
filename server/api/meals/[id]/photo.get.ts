@@ -13,7 +13,8 @@ export default defineHandler(async (event) => {
   if (!meal?.photoPath) throw HTTPError.status(404, "Meal photo not found");
 
   // A resized upright JPEG without the camera metadata. The original stays private.
-  return blob.serve(event.req, meal.photoPath, {
+  // SAFETY: event.req is the Worker's Request. ViteHub loads the Workers types, which h3's request type does not match.
+  return blob.serve(event.req as Request, meal.photoPath, {
     cacheControl: "public, max-age=300, must-revalidate",
     variant: { width: 768, height: 768, fit: "inside", format: "jpeg", quality: 80 },
   });

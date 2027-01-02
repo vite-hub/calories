@@ -24,7 +24,14 @@ export default defineNuxtConfig({
   },
   vitehub: {
     host: "cloudflare",
-    agent: true,
+    agent: {
+      routes: {
+        // The path before ViteHub 0.19. Webhooks registered with it keep working without a sync.
+        aliases: { "/api/_vitehub/agents/calories/webhooks/telegram": { agent: "calories", webhook: "telegram" } },
+      },
+    },
+    // Telegram turns run on Cloudflare Workflows, so a reply outlives the webhook request.
+    workflow: true,
     // Production links to console.vitehub.dev, which signs each request.
     console: true,
     blob: {
@@ -71,6 +78,8 @@ export default defineNuxtConfig({
   },
   devtools: { enabled: false },
   nitro: {
+    // ViteHub reads the Worker's date from here, not from the Nuxt option above.
+    compatibilityDate: "2026-07-24",
     cloudflare: {
       wrangler: {
         observability: { enabled: true },
