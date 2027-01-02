@@ -83,11 +83,12 @@ function dayMetrics(day: { calories: number; partial: boolean; protein: number }
         </nav>
       </div>
 
+      <!-- Contained, so the browser does not lay out every loaded day again when older meals arrive. -->
       <section
         v-for="day in days"
         :id="`day-${day.key}`"
         :key="day.key"
-        class="scroll-mt-24 border-t-2 border-default py-8"
+        class="scroll-mt-24 border-t-2 border-default py-8 contain-layout"
         :aria-labelledby="`day-${day.key}-title`"
       >
         <header class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
