@@ -921,8 +921,7 @@ footer .caveat{margin-left:auto}
     placeCallout(); kick();
   }
 
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) kick(); }, { threshold: 0 }).observe(stage);
-  document.addEventListener("visibilitychange", () => { visible = !document.hidden; if (visible) kick(); });
+  new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; if (visible) kick(); }, { threshold: 0 }).observe(stage);
   new ResizeObserver(resize).observe(stage);
   resize();
   if (reduce) { scanDone = true; enableLens(); }
